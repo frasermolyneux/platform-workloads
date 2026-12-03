@@ -302,6 +302,30 @@ auditable. Do not add a repository-only catalog entry merely to broaden
 platform-workloads ownership; entries must be approved for central policy
 management.
 
+#### Baremetal collaborator governance
+
+`platform-baremetal` explicitly has no `main-protection` bypass actors:
+administrators and automation must use pull requests, pass the existing required
+checks on an up-to-date branch, and resolve review threads. Human approval remains
+at zero so the sole human maintainer is not locked out; automatic Copilot review
+is not a human approval. Bot auto-merge continues through the normal checks,
+without an administrator bypass.
+
+This ruleset does not isolate deployment credentials from repository writers.
+Development PR plans, labelled Development applies and optional Production PR
+plans currently share the deployment environments and their write-capable
+credentials. This privileged PR-workflow trust is retained deliberately for
+self-service: identities, RBAC, credentials and environment access are unchanged.
+Do not treat repository Write access as proposal-only access.
+
+Baremetal's `CODEOWNERS` routes review requests for delivery-sensitive paths;
+code-owner approval and human approval are not mandatory merge requirements.
+Existing automated checks and thread resolution still apply to all actors.
+Required environment reviewers are unavailable for this private repository on
+GitHub Pro; see GitHub's [environment protection availability](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+Do not add main-only deployment-environment restrictions as collateral
+hardening: they would block the current PR plans and labelled Development apply.
+
 ### Repository onboarding decisions
 
 Before adding a definition:
