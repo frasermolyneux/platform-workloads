@@ -6,8 +6,8 @@ run "validate_complete_scoped_catalog" {
   }
 
   assert {
-    condition     = length(local.repository_analysis_policies) == 49 && alltrue(values(local.repository_analysis_valid))
-    error_message = "All 49 scoped catalog rows must carry valid source profiles or explicit exemptions."
+    condition     = length(local.repository_analysis_policies) == 50 && alltrue(values(local.repository_analysis_valid))
+    error_message = "All 50 scoped catalog rows must carry valid source profiles or explicit exemptions."
   }
 
   assert {
