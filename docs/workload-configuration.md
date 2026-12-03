@@ -314,17 +314,17 @@ without an administrator bypass.
 This ruleset does not isolate deployment credentials from repository writers.
 Development PR plans, labelled Development applies and optional Production PR
 plans currently share the deployment environments and their write-capable
-credentials. Do not treat repository Write access as proposal-only access.
+credentials. This privileged PR-workflow trust is retained deliberately for
+self-service: identities, RBAC, credentials and environment access are unchanged.
+Do not treat repository Write access as proposal-only access.
+
+Baremetal's `CODEOWNERS` routes review requests for delivery-sensitive paths;
+code-owner approval and human approval are not mandatory merge requirements.
+Existing automated checks and thread resolution still apply to all actors.
 Required environment reviewers are unavailable for this private repository on
 GitHub Pro; see GitHub's [environment protection availability](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
-
-Any later main-only deployment-environment restriction must be coordinated with
-the baremetal workflows: first provision narrowly scoped planning identities and
-state/provider access, then move every PR and feature-branch plan to them and
-remove or move PR Development applies. Only then restrict the deployment
-environments. Preserve required Development plans and labelled Production plans
-throughout; a branch restriction alone would block them, and duplicating an
-Azure Reader identity alone does not address state or provider secret exposure.
+Do not add main-only deployment-environment restrictions as collateral
+hardening: they would block the current PR plans and labelled Development apply.
 
 ### Repository onboarding decisions
 
