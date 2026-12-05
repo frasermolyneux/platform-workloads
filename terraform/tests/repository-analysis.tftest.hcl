@@ -6,8 +6,18 @@ run "validate_complete_scoped_catalog" {
   }
 
   assert {
-    condition     = length(local.repository_analysis_policies) == 50 && alltrue(values(local.repository_analysis_valid))
-    error_message = "All 50 scoped catalog rows must carry valid source profiles or explicit exemptions."
+    condition     = length(local.repository_analysis_policies) == 51 && alltrue(values(local.repository_analysis_valid))
+    error_message = "All 51 scoped catalog rows must carry valid source profiles or explicit exemptions."
+  }
+
+  assert {
+    condition = (
+      local.analysis_scoped_workloads["invision-xtremeidiots"].github.visibility == "private" &&
+      local.analysis_scoped_workloads["invision-xtremeidiots"].github.auto_init == true &&
+      !can(local.analysis_scoped_workloads["invision-xtremeidiots"].environments) &&
+      local.repository_analysis_policies["invision-xtremeidiots"].profile.exemption.kind == "empty"
+    )
+    error_message = "Invision XtremeIdiots must be an initialized private repository-only workload with an empty-source exemption."
   }
 
   assert {
