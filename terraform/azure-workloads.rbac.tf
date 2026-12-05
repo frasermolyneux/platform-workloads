@@ -188,7 +188,7 @@ locals {
 data "azurerm_role_definition" "workload_rbac_allowed" {
   for_each = {
     for key, role in local.workload_rbac_allowed_role_map : key => role
-    if role.role_name != "Workload Key Vault Secret Synchronizer"
+    if !contains(["Workload Key Vault Secret Synchronizer", "CoD4x Plugin Subscription Manager"], role.role_name)
   }
 
   name  = each.value.role_name
@@ -200,6 +200,10 @@ locals {
     for subscription_name, role in azurerm_role_definition.workload_secret_synchronizer :
     lower(data.azurerm_subscription.subscriptions[subscription_name].subscription_id) => role.role_definition_id
   }
+  portal_apim_subscription_manager_role_guids = {
+    for resource_group_key, role in azurerm_role_definition.portal_apim_subscription_manager :
+    resource_group_key => role.role_definition_id
+  }
   workload_rbac_allowed_role_guids = merge({
     for key, definition in data.azurerm_role_definition.workload_rbac_allowed :
     key => element(split("/", definition.role_definition_id), length(split("/", definition.role_definition_id)) - 1)
@@ -207,6 +211,10 @@ locals {
     for key, role in local.workload_rbac_allowed_role_map :
     key => local.workload_secret_synchronizer_role_guids[lower(split("/", role.scope)[2])]
     if role.role_name == "Workload Key Vault Secret Synchronizer"
+    }, {
+    for key, role in local.workload_rbac_allowed_role_map :
+    key => local.portal_apim_subscription_manager_role_guids[trimprefix(split("|", key)[0], "workload-rg:")]
+    if role.role_name == "CoD4x Plugin Subscription Manager"
   })
 }
 
