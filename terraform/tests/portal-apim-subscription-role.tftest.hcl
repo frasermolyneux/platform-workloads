@@ -43,6 +43,34 @@ mock_provider "azuread" {
   }
 }
 
+override_resource {
+  target = azapi_resource.workload_resource_group["portal-environments-Development-swedencentral-rg-portal-environments-dev-swedencentral"]
+  values = {
+    id = "/subscriptions/6cad03c1-9e98-4160-8ebe-64dd30f1bbc7/resourceGroups/rg-portal-environments-dev-swedencentral"
+  }
+}
+
+override_resource {
+  target = azapi_resource.workload_resource_group["portal-environments-Production-uksouth-rg-portal-environments-prd-uksouth"]
+  values = {
+    id = "/subscriptions/32444f38-32f4-409f-889c-8e8aa2b5b4d1/resourceGroups/rg-portal-environments-prd-uksouth"
+  }
+}
+
+override_resource {
+  target = random_uuid.portal_apim_subscription_manager["portal-environments-development-swedencentral-rg-portal-environments-dev-swedencentral"]
+  values = {
+    result = "00000000-0000-0000-0000-000000000001"
+  }
+}
+
+override_resource {
+  target = random_uuid.portal_apim_subscription_manager["portal-environments-production-uksouth-rg-portal-environments-prd-uksouth"]
+  values = {
+    result = "00000000-0000-0000-0000-000000000002"
+  }
+}
+
 run "portal_subscription_manager_roles" {
   command = apply
 
@@ -87,6 +115,7 @@ run "portal_subscription_manager_roles" {
     ])
     error_message = "Both portal deployment delegations must retain existing allowed roles and include the scoped subscription manager."
   }
+
 }
 
 run "portal_delegation_includes_custom_role" {
@@ -100,13 +129,22 @@ run "portal_delegation_includes_custom_role" {
   }
 
   assert {
+    condition = (
+      local.portal_apim_subscription_manager_role_guids[lower(local.workload_resource_group_scope_map["portal-environments/development/rg-portal-environments-dev-swedencentral/swedencentral"])] == "00000000-0000-0000-0000-000000000001" &&
+      local.portal_apim_subscription_manager_role_guids[lower("/subscriptions/32444F38-32F4-409F-889C-8E8AA2B5B4D1/resourceGroups/rg-portal-environments-prd-uksouth")] == "00000000-0000-0000-0000-000000000002"
+    )
+    error_message = "The role GUID must resolve by normalized scope for workload-rg helpers and explicit ARM IDs."
+  }
+
+  assert {
     condition = alltrue([
-      for key in [
-        "portal-environments-Development-swedencentral-rg-portal-environments-dev-swedencentral-rbac-0",
-        "portal-environments-Production-uksouth-rg-portal-environments-prd-uksouth-rbac-0",
-      ] :
+      for key, role_guid in {
+        "portal-environments-Development-swedencentral-rg-portal-environments-dev-swedencentral-rbac-0" = "00000000-0000-0000-0000-000000000001"
+        "portal-environments-Production-uksouth-rg-portal-environments-prd-uksouth-rbac-0"              = "00000000-0000-0000-0000-000000000002"
+      } :
       azurerm_role_assignment.workload_rbac_administrator[key].role_definition_name == "Role Based Access Control Administrator" &&
-      strcontains(azurerm_role_assignment.workload_rbac_administrator[key].condition, "00000000-0000-0000-0000-000000000002") &&
+      strcontains(azurerm_role_assignment.workload_rbac_administrator[key].condition, role_guid) &&
+      !strcontains(azurerm_role_assignment.workload_rbac_administrator[key].condition, role_guid == "00000000-0000-0000-0000-000000000001" ? "00000000-0000-0000-0000-000000000002" : "00000000-0000-0000-0000-000000000001") &&
       strcontains(azurerm_role_assignment.workload_rbac_administrator[key].condition, "00000000-0000-0000-0000-000000000003")
     ])
     error_message = "The existing conditional delegation must include the custom role GUID and the other allowed role GUIDs."
