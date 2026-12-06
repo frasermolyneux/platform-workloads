@@ -75,6 +75,9 @@ jobs:
       - name: Validate workload Terraform storage containers with mocked providers
         run: terraform -chdir=terraform test -var-file=tfvars/prd.tfvars -filter=tests/workload-terraform-storage.tftest.hcl
 
+      - name: Validate CoD4x subscription role and delegation with mocked providers
+        run: terraform -chdir=terraform test -var-file=tfvars/prd.tfvars -filter=tests/portal-apim-subscription-role.tftest.hcl
+
       - name: Test runtime GitHub App bootstrap
         run: |
           python3 -m pip install --requirement scripts/requirements-github-apps.txt

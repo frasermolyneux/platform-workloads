@@ -147,6 +147,7 @@
                                 "allowed_roles": [
                                     "App Configuration Data Reader",
                                     "Cognitive Services User",
+                                    "CoD4x Plugin Subscription Manager",
                                     "Key Vault Secrets Officer",
                                     "Key Vault Secrets User"
                                 ]
@@ -200,6 +201,7 @@
                                 "allowed_roles": [
                                     "App Configuration Data Reader",
                                     "Cognitive Services User",
+                                    "CoD4x Plugin Subscription Manager",
                                     "Key Vault Secrets Officer",
                                     "Key Vault Secrets User"
                                 ]
