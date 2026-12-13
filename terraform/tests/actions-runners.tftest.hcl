@@ -13,6 +13,7 @@ run "validate_actions_runner_projection" {
       "bishops-bees-staging",
       "bqba",
       "dm-electrical-services",
+      "invite",
       "platform-baremetal",
       "platform-developer-portal",
       "platform-radar",
@@ -45,7 +46,7 @@ run "validate_actions_runner_projection" {
 
   assert {
     condition = (
-      length(local.actions_runner_variables) == 43 &&
+      length(local.actions_runner_variables) == 45 &&
       alltrue([
         for name in keys(local.actions_runner_enrollments) :
         local.actions_runner_variables["${name}:actions"].name == "ACTIONS_RUNNER" &&

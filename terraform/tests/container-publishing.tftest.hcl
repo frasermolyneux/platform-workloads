@@ -9,7 +9,7 @@ run "project_only_opted_in_environment_publishers" {
 
   assert {
     condition = (
-      length(github_actions_environment_variable.container_registry_name) == 2 &&
+      length(github_actions_environment_variable.container_registry_name) == 3 &&
       alltrue([
         for publisher in github_actions_environment_variable.container_registry_name :
         publisher.environment == "Production" &&
