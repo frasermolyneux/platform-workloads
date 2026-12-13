@@ -1,0 +1,70 @@
+{
+    "cost_budget": {
+        "monthly_budget": 5,
+        "rationale": "Excludes external baremetal charges."
+    },
+    "name": "invite",
+    "github": {
+        "repository_analysis": {
+            "profile": {
+                "version": "repository-analysis-v1",
+                "languages": [
+                    "actions",
+                    "dockerfile",
+                    "javascript"
+                ],
+                "sonar": false
+            },
+            "sonar": null,
+            "cadence": {
+                "dailyFreshness": true,
+                "fullRescanMaximumHours": 168,
+                "defaultBranchCancellation": false,
+                "dispatch": {
+                    "expectedRevision": true,
+                    "force": true,
+                    "defaultBranchOnly": true
+                }
+            }
+        },
+        "description": "Christmas meal invitation and RSVP site for family, with evasive menu options, hosted as a constrained container.",
+        "topics": [
+            "nodejs",
+            "docker",
+            "bare-metal",
+            "cloudflare",
+            "christmas"
+        ],
+        "add_sonarcloud_secrets": false,
+        "add_nuget_environment": false,
+        "auto_init": true,
+        "github_app": {
+            "enabled": true,
+            "app_id": "2973523",
+            "installation_id": "113093932"
+        },
+        "actions_runner": {
+            "enabled": true,
+            "host": "ns346663",
+            "scale_set_name": "arc-invite",
+            "copilot_code_review": true
+        },
+        "visibility": "private"
+    },
+    "environments": [
+        {
+            "name": "Production",
+            "container_registry_name": "acr7ca0fd3326df",
+            "subscription": "sub-platform-management",
+            "connect_to_github": true,
+            "locations": [
+                "swedencentral"
+            ],
+            "resource_groups": [
+                {
+                    "name": "rg-{workload}-{env}-{location}"
+                }
+            ]
+        }
+    ]
+}
