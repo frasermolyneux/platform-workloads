@@ -36,6 +36,32 @@ run "validate_complete_scoped_catalog" {
   }
 
   assert {
+    condition = alltrue([
+      for name in [
+        "api-client-abstractions", "dotnet-caching", "observability-appinsights", "observability-opentelemetry",
+        "geo-location", "craftpledge", "talkwithtiles", "invision-api-client", "platform-notifications",
+        "platform-sitewatch-func", "platform-status-web", "portal-repository-func", "portal-repository",
+        "portal-server-agent", "portal-server-events", "portal-servers-integration", "portal-sync", "portal-web",
+        "trip-side-kick", "cod-demo-reader"
+      ] :
+      contains(local.repository_analysis_policies[name].sonar.build.sdk, "11.0.x") &&
+      length([for sdk in local.repository_analysis_policies[name].sonar.build.sdk : sdk if startswith(sdk, "10.0.")]) > 0
+    ])
+    error_message = "The modern .NET analysis rollout must retain SDK 10 and install SDK 11."
+  }
+
+  assert {
+    condition = alltrue([
+      for name in [
+        "api-client-abstractions", "dotnet-caching", "observability-appinsights", "observability-opentelemetry",
+        "geo-location", "invision-api-client", "platform-notifications", "portal-repository",
+        "portal-servers-integration", "cod-demo-reader"
+      ] : contains(local.repository_analysis_policies[name].sonar.build.sdk, "9.0.x")
+    ])
+    error_message = "SDK 9 must remain available until its remaining consumers have migrated."
+  }
+
+  assert {
     condition = (
       local.analysis_scoped_workloads["platform-tailscale"].github.visibility == "private" &&
       local.repository_analysis_policies["platform-tailscale"].profile.sonar == false &&
