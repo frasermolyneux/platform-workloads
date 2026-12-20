@@ -55,6 +55,28 @@
             "scale_set_name": "arc-baremetal-workload-template",
             "copilot_code_review": true
         },
+        "rulesets": [
+            {
+                "name": "main-protection",
+                "target": "branch",
+                "enforcement": "active",
+                "includes": [
+                    "~DEFAULT_BRANCH"
+                ],
+                "excludes": [],
+                "bypass_actors": [],
+                "rules": {
+                    "required_status_checks": [
+                        {
+                            "context": "validate",
+                            "integration_id": 15368
+                        }
+                    ],
+                    "strict_required_status_checks_policy": true,
+                    "do_not_enforce_on_create": false
+                }
+            }
+        ],
         "is_template": true,
         "visibility": "private"
     },
