@@ -142,7 +142,7 @@
             },
             {
                 "name": "run-prd-plan",
-                "description": "Requests a Production plan on the next eligible PR event; adding it alone starts nothing",
+                "description": "Run prd Terraform plan",
                 "color": "5319E7"
             }
         ]
