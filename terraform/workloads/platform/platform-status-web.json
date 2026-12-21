@@ -160,12 +160,12 @@
         "labels": [
             {
                 "name": "deploy-dev",
-                "description": "Run dev Terraform plan+apply and deploy the app",
+                "description": "Inactive: no Development plan or deploy workflow reads this label",
                 "color": "0E8A16"
             },
             {
                 "name": "run-prd-plan",
-                "description": "Run prd Terraform plan",
+                "description": "Inactive: no Production plan workflow reads this label",
                 "color": "5319E7"
             }
         ]
