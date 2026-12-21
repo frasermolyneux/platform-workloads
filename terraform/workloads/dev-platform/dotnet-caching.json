@@ -21,7 +21,6 @@
                 "build": {
                     "kind": "dotnet",
                     "sdk": [
-                        "9.0.x",
                         "10.0.x"
                     ],
                     "globalJson": "global.json",
@@ -41,7 +40,7 @@
                 }
             }
         },
-        "description": "MX.Caching: scaffolded .NET 9/10 caching package boundaries for future NuGet implementation work.",
+        "description": "MX.Caching: scaffolded .NET 10/11 caching package boundaries for future NuGet implementation work.",
         "topics": [
             "dotnet",
             "caching",
