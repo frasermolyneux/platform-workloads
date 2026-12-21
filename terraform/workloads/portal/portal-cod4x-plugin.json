@@ -138,7 +138,7 @@
         "labels": [
             {
                 "name": "deploy-dev",
-                "description": "Build and publish the plugin to the dev artifact storage",
+                "description": "Skips the automatic Dev plan preview on PRs; Deploy Dev is manual only",
                 "color": "0E8A16"
             },
             {

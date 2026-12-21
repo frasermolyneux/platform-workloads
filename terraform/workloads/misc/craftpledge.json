@@ -129,12 +129,12 @@
         "labels": [
             {
                 "name": "deploy-dev",
-                "description": "Run dev Terraform plan+apply and deploy the app",
+                "description": "Skips the automatic Dev plan preview on PRs; Deploy Dev is manual only",
                 "color": "0E8A16"
             },
             {
                 "name": "run-prd-plan",
-                "description": "Run prd Terraform plan",
+                "description": "Inactive: Production plans run automatically on same-repository PRs",
                 "color": "5319E7"
             }
         ]

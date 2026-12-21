@@ -137,12 +137,12 @@
         "labels": [
             {
                 "name": "deploy-dev",
-                "description": "Run dev Terraform plan+apply and deploy the app",
+                "description": "Inactive: hosted Development is retired; no Dev plan, apply or deploy runs",
                 "color": "0E8A16"
             },
             {
                 "name": "run-prd-plan",
-                "description": "Run prd Terraform plan",
+                "description": "Requests a Production plan on the next eligible PR event; adding it alone starts nothing",
                 "color": "5319E7"
             }
         ]
