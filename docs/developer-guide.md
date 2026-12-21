@@ -92,12 +92,19 @@ The shared [delivery workflow](https://github.com/frasermolyneux/.github/blob/ma
 
 - Catalog fields describe what this stack manages, not what a repository builds, publishes or deploys: `repository_analysis` declares analysis inputs, `add_nuget_environment` creates a GitHub environment, and topics and descriptions are descriptive. Confirm outputs from the repository itself.
 - Editing workload JSON is an infrastructure change. Follow the Terraform validation and production-plan steps in [Running Terraform Locally](#running-terraform-locally), and do not edit catalog entries as collateral work for another repository's change.
+- Sequence the work using [Changes across repositories](https://github.com/frasermolyneux/.github/blob/main/docs/delivery-workflow.md#5-changes-across-repositories), keeping the whole estate moving:
+  - Run scope, ownership and dependency discovery, and a baseline health check of each repository's `main` and open pull requests, in parallel with work on repositories that depend on nothing. Give each output one owner.
+  - Before any affected publication, map each repository's actual outputs (package, shared action, image, application, template or documentation) and decide the release line and consumers it reaches.
+  - As verified evidence arrives, start every owner whose dependencies are met instead of waiting for a phase to finish.
+  - Keep one transient handoff per output in the coordinating session, not in a repository. Before an owner goes idle, record its next action and the event that resumes it.
+  - After a change, recheck only the facts that changed, such as a head, a release tag or a check result, rather than repeating discovery.
+  - Finish by reconciling the catalog list against those handoffs: each repository is verified, not applicable or blocked with the decision needed.
 - When onboarding a new workload repository, carry this forward in that repository, not through the catalog: a one-line pointer to the delivery workflow in its `AGENTS.md` and, where Claude Code is used, a `CLAUDE.md` that imports it with `@AGENTS.md`. Existing repositories may not have the pointer. It adds no gate, and each repository's own instructions and documented exceptions still apply.
 
 ## CI Workflows
 - `Build and Test` runs formatting, backend-disabled initialization, validation, selected Terraform contract tests and the GitHub App bootstrap tests for matching branch and path filters.
 - `Feature Development` runs production-backed plans for matching feature branches.
-- `PR Verify` plans non-draft pull requests.
+- `PR Verify` plans non-draft pull requests. It runs on `opened`, `synchronize`, `reopened` and `ready_for_review`, so a draft is planned once it is marked ready. It has no label-driven behavior; add `labeled` or `unlabeled` only with a job that depends on labels.
 - PR comments report status and change counts, not resource-level plan details. Review the Terraform Plan step's workflow logs for the complete plan.
 - Plan and deploy jobs store saved plans in the production backend account's private `tfplan` container using OIDC. Storage failure fails the job and prevents deployment.
 - Running Terraform PR plans are not cancelled by a new push; production jobs retain their shared concurrency group so state locks can be released normally.
