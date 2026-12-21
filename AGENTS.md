@@ -55,4 +55,4 @@ terraform -chdir=terraform plan -var-file=tfvars/prd.tfvars
 - Analysis contract tests target only built-in metadata and need no provider reads. Production plans/applies must still cover the complete configuration.
 - Do not cancel running stateful plans/applies. Recover only a confirmed orphaned state-lock ID with explicit operator approval.
 
-See [docs/architecture.md](docs/architecture.md), [docs/workload-configuration.md](docs/workload-configuration.md), [docs/developer-guide.md](docs/developer-guide.md), and [docs/decommissioning.md](docs/decommissioning.md).
+See [docs/architecture.md](docs/architecture.md), [docs/workload-configuration.md](docs/workload-configuration.md), [docs/developer-guide.md](docs/developer-guide.md) (including [cross-repository changes](docs/developer-guide.md#cross-repository-changes) for estate-wide work), and [docs/decommissioning.md](docs/decommissioning.md).

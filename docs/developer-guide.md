@@ -80,6 +80,20 @@ separate rollout.
 - Reader is auto-added at the environment subscription; see [Role Assignments](role-assignments.md) for how existing entries are matched.
 - Scope inputs accept aliases from var.subscriptions, raw ARM IDs, workload: and workload-rg: helpers (see docs/workload-configuration.md).
 
+## Cross-repository changes
+
+The shared [delivery workflow](https://github.com/frasermolyneux/.github/blob/main/docs/delivery-workflow.md) defines how estate-wide work is scoped, ordered, released and closed. This catalog supplies its repository list.
+
+- The managed repositories are the manifests under `terraform/workloads/**/*.json` outside `examples/`, read from current `main`. Each manifest's top-level `name` is the GitHub repository name under `frasermolyneux`, including policy-only entries with `github.manage_repository: false`. From the root of a current `main` checkout:
+
+  ```powershell
+  Get-ChildItem terraform/workloads -Recurse -Filter *.json | Where-Object { $_.FullName -notmatch '[\\/]workloads[\\/]examples[\\/]' } | ForEach-Object { (Get-Content $_.FullName -Raw | ConvertFrom-Json).name } | Sort-Object
+  ```
+
+- Catalog fields describe what this stack manages, not what a repository builds, publishes or deploys: `repository_analysis` declares analysis inputs, `add_nuget_environment` creates a GitHub environment, and topics and descriptions are descriptive. Confirm outputs from the repository itself.
+- Editing workload JSON is an infrastructure change. Follow the Terraform validation and production-plan steps in [Running Terraform Locally](#running-terraform-locally), and do not edit catalog entries as collateral work for another repository's change.
+- When onboarding a new workload repository, carry this forward in that repository, not through the catalog: a one-line pointer to the delivery workflow in its `AGENTS.md` and, where Claude Code is used, a `CLAUDE.md` that imports it with `@AGENTS.md`. Existing repositories may not have the pointer. It adds no gate, and each repository's own instructions and documented exceptions still apply.
+
 ## CI Workflows
 - `Build and Test` runs formatting, backend-disabled initialization, validation, selected Terraform contract tests and the GitHub App bootstrap tests for matching branch and path filters.
 - `Feature Development` runs production-backed plans for matching feature branches.
