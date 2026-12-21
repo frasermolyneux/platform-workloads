@@ -40,7 +40,7 @@
                 }
             }
         },
-        "description": "MX API Abstractions: shared API envelopes, RestSharp + Polly client stack, and ASP.NET Core helpers for consistent .NET 9/10 API providers and consumers published to NuGet.",
+        "description": "MX API Abstractions: shared API envelopes, RestSharp + Polly client stack, and ASP.NET Core helpers for consistent .NET 10/11 API providers and consumers published to NuGet.",
         "topics": [
             "dotnet",
             "aspnet-core",
