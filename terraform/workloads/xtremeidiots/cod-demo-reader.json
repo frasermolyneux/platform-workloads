@@ -21,7 +21,6 @@
                 "build": {
                     "kind": "dotnet",
                     "sdk": [
-                        "9.0.x",
                         "10.0.x"
                     ],
                     "globalJson": "global.json",
@@ -127,12 +126,12 @@
         "labels": [
             {
                 "name": "deploy-dev",
-                "description": "Run dev Terraform plan+apply and deploy the app",
+                "description": "Inactive: this repository has no Terraform plan or deploy workflow",
                 "color": "0E8A16"
             },
             {
                 "name": "run-prd-plan",
-                "description": "Run prd Terraform plan",
+                "description": "Inactive: this repository has no Terraform plan workflow",
                 "color": "5319E7"
             }
         ]
