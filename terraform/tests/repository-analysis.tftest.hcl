@@ -11,6 +11,26 @@ run "validate_complete_scoped_catalog" {
   }
 
   assert {
+    condition = alltrue([
+      for policy in values(local.repository_analysis_policies) :
+      alltrue([
+        for sdk in try(policy.sonar.build.sdk, []) :
+        tonumber(split(".", sdk)[0]) >= 10
+      ])
+    ])
+    error_message = "Repository analysis SDK declarations must not include .NET 9 or earlier."
+  }
+
+  assert {
+    condition = (
+      local.repository_analysis_policies["demo-manager"].sonar.build.kind == "netfx" &&
+      jsonencode(local.repository_analysis_policies["demo-manager"].sonar.build.sdk) == jsonencode(["10.0.x"]) &&
+      local.repository_analysis_policies["demo-manager"].sonar.build.globalJson == null
+    )
+    error_message = "The legacy demo-manager .NET Framework analysis must remain separate from the SDK baseline."
+  }
+
+  assert {
     condition = (
       local.analysis_scoped_workloads["invision-xtremeidiots"].github.visibility == "private" &&
       local.analysis_scoped_workloads["invision-xtremeidiots"].github.auto_init == true &&

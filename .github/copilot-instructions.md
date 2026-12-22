@@ -46,4 +46,4 @@ terraform -chdir=terraform plan -var-file=tfvars/prd.tfvars
 - Do not apply, import, move, or remove state unless explicitly requested.
 - Commit each root's `.terraform-version` and `.terraform.lock.hcl`. Select the exact root CLI pin before invoking Terraform; normal initialization uses `-lockfile=readonly`. Regenerate provider selections only in a reviewed dependency-update PR; never commit state, plans, or `.terraform/`.
 
-See [architecture.md](../docs/architecture.md), [workload-configuration.md](../docs/workload-configuration.md), [developer-guide.md](../docs/developer-guide.md), and [consuming-platform-workloads-outputs.md](../docs/consuming-platform-workloads-outputs.md).
+See [architecture.md](../docs/architecture.md), [workload-configuration.md](../docs/workload-configuration.md), [developer-guide.md](../docs/developer-guide.md) (including [cross-repository changes](../docs/developer-guide.md#cross-repository-changes) for estate-wide work), and [consuming-platform-workloads-outputs.md](../docs/consuming-platform-workloads-outputs.md).

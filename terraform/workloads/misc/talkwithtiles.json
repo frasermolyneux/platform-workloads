@@ -137,7 +137,7 @@
         "labels": [
             {
                 "name": "deploy-dev",
-                "description": "Run dev Terraform plan+apply and deploy the app",
+                "description": "Inactive: hosted Development is retired; no Dev plan, apply or deploy runs",
                 "color": "0E8A16"
             },
             {
