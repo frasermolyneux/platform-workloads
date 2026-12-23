@@ -108,7 +108,7 @@ The shared [delivery workflow](https://github.com/frasermolyneux/.github/blob/ma
 - PR comments report status and change counts, not resource-level plan details. Review the Terraform Plan step's workflow logs for the complete plan.
 - Plan and deploy jobs store saved plans in the production backend account's private `tfplan` container using OIDC. Storage failure fails the job and prevents deployment.
 - Running Terraform PR plans are not cancelled by a new push; production jobs retain their shared concurrency group so state locks can be released normally.
-- `Deploy Prd` applies qualifying changes pushed to `main`, and also runs on its schedule or by dispatch.
+- `Deploy Prd` applies qualifying changes pushed to `main`, and also runs on its schedule or by dispatch. Dependabot-triggered deployments fail explicitly; use a [new human dispatch on main](prerequisites.md#dependabot-pr-plans-for-platform-workloads), not a re-run.
 - `Decommission State Rm` is the explicit repository-detachment operation used before deleting a managed repository definition.
 Inspect `.github/workflows` for current triggers and required Production environment credentials before depending on them.
 

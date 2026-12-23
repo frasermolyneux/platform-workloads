@@ -1,3 +1,52 @@
+mock_provider "github" {}
+mock_provider "azurerm" {}
+
+run "project_only_approved_pr_credentials" {
+  command = plan
+
+  plan_options {
+    target = [github_dependabot_secret.workload_deploy_script_identity]
+  }
+
+  assert {
+    condition = { for key, token in local.pr_credentials.cloudflare_token :
+      key => "${token.workload_name}/${token.secret_name}"
+      if contains(keys(local.cloudflare_actions_tokens), key)
+      } == {
+      platform-baremetal-Production-acme-dns            = "platform-baremetal/CLOUDFLARE_ACME_DNS_API_TOKEN"
+      platform-baremetal-Production-maintenance-traffic = "platform-baremetal/CLOUDFLARE_MAINTENANCE_TRAFFIC_API_TOKEN"
+      platform-status-web-Production-edge               = "platform-status-web/CLOUDFLARE_API_KEY"
+      trip-side-kick-Production-dns                     = "trip-side-kick/CLOUDFLARE_API_KEY"
+    }
+    error_message = "Only the four approved Production inputs may be shared with Dependabot."
+  }
+
+  assert {
+    condition = setsubtract(
+      toset(keys(local.pr_credentials.cloudflare_token)),
+      toset(keys(local.cloudflare_actions_tokens))
+      ) == toset([
+        "craftpledge-Development-dependabot-dns",
+        "geo-location-Development-dependabot-dns",
+        "molyneux-me-Development-dependabot-dns",
+        "platform-connectivity-Development-dependabot-read",
+        "platform-notifications-Development-dependabot-dns",
+        "twenty-one-Development-dependabot-dns",
+    ])
+    error_message = "Preserve the dedicated read-only overrides without publishing them to Actions."
+  }
+
+  assert {
+    condition = (
+      length(local.pr_credentials.sonar_token) == 25 &&
+      local.pr_credentials.sonar_token["actions"].secret_name == "SONAR_TOKEN" &&
+      keys(github_dependabot_secret.workload_deploy_script_identity) == ["portal-servers-integration-Development"] &&
+      toset(keys(local.pr_credentials)) == toset(["sonar_token", "workload_deploy_script_identity", "cloudflare_token"])
+    )
+    error_message = "PR credentials must include policy-only Sonar and only the Development identity, and exclude the shared App key."
+  }
+}
+
 run "validate_baremetal_cloudflare_credentials" {
   command = plan
 

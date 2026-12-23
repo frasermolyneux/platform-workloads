@@ -231,6 +231,7 @@
             "cloudflare_tokens": [
                 {
                     "name_suffix": "dns",
+                    "pr_validation": true,
                     "policies": [
                         {
                             "permission_groups": [

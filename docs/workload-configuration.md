@@ -420,6 +420,44 @@ the target and the plan when adding a dependency.
 
 Resource group `role_assignments` follow the same shape inside each `resource_groups` entry. If `scope` is omitted for a resource group role assignment, the resource group ID is used by default.
 
+### Dependabot PR credentials
+
+Declare the PR credential at its source, not as a second list of secrets.
+The [PR credential selection](../terraform/azure-workloads.pr-credentials.tf)
+drives repository Dependabot secrets from the same names and sources used by
+Actions, except where a dedicated read-only token is configured. When adding
+a credential, check the actual PR job, its environment and any reusable
+workflow inputs. Do not copy deploy-only credentials, runtime App keys or
+`GH_APP_PEM` used by separate trusted workflows.
+
+- `github.add_sonarcloud_secrets` includes `SONAR_TOKEN` in both stores,
+  including policy-only repositories.
+- Connected environments with `add_deploy_script_identity` publish
+  `AZURE_DEPLOY_SCRIPT_IDENTITY` to Actions. Only Development supplies the
+  repository Dependabot value.
+- For [Cloudflare tokens](#cloudflare-tokens), set `pr_validation: true`
+  only with approval to share the actual Actions token with Dependabot.
+  Otherwise keep the default `false`. Prefer a dedicated `dependabot_only`
+  read token when it satisfies the plan. The flags are mutually exclusive.
+
+[Dependabot-triggered PRs](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions#accessing-secrets)
+use the same `secrets.NAME` syntax but cannot read Actions repository or
+environment secrets. There is **one Dependabot value per repository and
+case-insensitive name**, not per environment. Duplicate sources fail planning.
+Every eligible Dependabot job in the repository can reference that value;
+the original job's environment, paths and labels do not protect the copy.
+Review this exposure and the full production plan on every enrolment.
+Terraform updates both destinations when the shared source rotates.
+
+The automatic `GITHUB_TOKEN` is separate and defaults to read-only for
+Dependabot. Secret projection does not grant job permissions. Azure
+[OIDC](https://docs.github.com/en/actions/reference/security/oidc) requires
+effective `id-token: write`, admission to the job environment and a matching
+federated subject. The existing legacy and immutable repository/environment
+subjects do not depend on the PR author. Keep the Azure environment variables
+and federation; do not add client secrets or a bot-specific subject.
+See [manual bootstrap](prerequisites.md#manual-github-bootstrap) for this stack.
+
 ### Cloudflare Tokens
 
 Environment-level `cloudflare_tokens` create scoped Cloudflare API tokens and inject them as GitHub environment secrets.
@@ -452,8 +490,9 @@ credential or overwriting it:
 - Load balancers require a zone-scoped `Load Balancers Write` policy; their monitors and pools require a separate account-scoped `Load Balancing: Monitors and Pools Write` policy. These are not billing permissions, and provisioning a token does not activate a subscription or change DNS. Account scope covers all monitors and pools in that account, so do not combine unrelated account permissions into the policy.
 - All policies use `allow` effect by convention.
 - The environment must have `connect_to_github: true` for the secret to be injected.
+- `pr_validation: true` also publishes that environment's token to Dependabot. Production `platform-status-web` (edge) and `trip-side-kick` (DNS) share `CLOUDFLARE_API_KEY` for provider access. `platform-baremetal` shares the two named Production tokens below because its optional PR plan compares actual Key Vault inputs; substituting read-only values would incorrectly plan rotations.
 - A Development token with `dependabot_only: true` is published as a repository Dependabot secret instead of an Actions environment secret. The repository-level secret is available to Dependabot plans in either environment; grant only the read permissions and zones those plans need. Secret names must be unique within the repository.
-- Requires `CLOUDFLARE_API_KEY` and `CLOUDFLARE_EMAIL` GitHub environment secrets on platform-workloads (see [prerequisites](prerequisites.md)).
+- Production provisioning requires `CLOUDFLARE_API_KEY` and `CLOUDFLARE_EMAIL` environment secrets on platform-workloads. Its Dependabot PR plans use a separate read-only `CLOUDFLARE_API_TOKEN` (see [prerequisites](prerequisites.md#dependabot-pr-plans-for-platform-workloads)).
 
 The platform-connectivity Production deployment token grants DNS, zone settings,
 WAF, cache rules, configuration rules, Single Redirects, and Page Rules

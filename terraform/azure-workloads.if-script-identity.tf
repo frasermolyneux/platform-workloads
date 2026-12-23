@@ -20,19 +20,18 @@ resource "azurerm_role_assignment" "workload_managed_identity_operator" {
 }
 
 resource "github_actions_environment_secret" "workload_deploy_script_identity" {
-  for_each = { for each in local.workload_environments : each.key => each if each.connect_to_github && each.add_deploy_script_identity }
+  for_each = local.script_identity_credentials
 
   repository      = github_repository.workload[each.value.workload_name].name
   environment     = github_repository_environment.workload[each.key].environment
-  secret_name     = "AZURE_DEPLOY_SCRIPT_IDENTITY"
+  secret_name     = each.value.secret_name
   plaintext_value = azurerm_user_assigned_identity.workload_deploy_script[each.key].id
 }
 
-// If this is a development environment, also add the secrets as a dependabot secret
 resource "github_dependabot_secret" "workload_deploy_script_identity" {
-  for_each = { for each in local.workload_environments : each.key => each if each.connect_to_github && each.add_deploy_script_identity && each.environment_name == "Development" }
+  for_each = local.pr_credentials.workload_deploy_script_identity
 
-  repository      = github_repository.workload[each.value.workload_name].name
-  secret_name     = "AZURE_DEPLOY_SCRIPT_IDENTITY"
+  repository      = github_actions_environment_secret.workload_deploy_script_identity[each.key].repository
+  secret_name     = each.value.secret_name
   plaintext_value = azurerm_user_assigned_identity.workload_deploy_script[each.key].id
 }

@@ -167,6 +167,7 @@
                 {
                     "name_suffix": "acme-dns",
                     "secret_name": "CLOUDFLARE_ACME_DNS_API_TOKEN",
+                    "pr_validation": true,
                     "policies": [
                         {
                             "permission_groups": [
@@ -184,6 +185,7 @@
                 {
                     "name_suffix": "maintenance-traffic",
                     "secret_name": "CLOUDFLARE_MAINTENANCE_TRAFFIC_API_TOKEN",
+                    "pr_validation": true,
                     "policies": [
                         {
                             "permission_groups": [
