@@ -153,6 +153,7 @@ repository-only definitions have no Azure environment to budget.
 | `actions_runner.host` | string | When enabled | - | Stable bare-metal host identifier that owns the isolated runner VM |
 | `actions_runner.scale_set_name` | string | When enabled | - | Unique ARC scale-set label, projected as `ACTIONS_RUNNER` |
 | `actions_runner.copilot_code_review` | boolean | When enabled | - | Also project the backwards-compatible `COPILOT_CODE_REVIEW_RUNNER` alias |
+| `forum_release.production_allowed_actors` | string[] | No | - | GitHub logins allowed to run an Invision app's production forum release, projected as the JSON-array repository variable `INVISION_PRODUCTION_ALLOWED_ACTORS` |
 | `manage_repository`      | boolean | No       | `true`   | Manage repository lifecycle/settings; set `false` for policy-only catalog entries |
 | `repository_analysis` | object | Non-`xi-*` catalog rows | - | Validated source profile, scanner/build recipe and analysis cadence, or explicit applicability exemption |
 | `repository_standards` | object | No | - | Optional bounded exceptions and resource-scoped controls for centrally managed repository standards; default profiles derive from `repository_analysis` |
@@ -169,6 +170,17 @@ See [Runtime GitHub Apps](runtime-github-apps.md) for the manifest bootstrap,
 exact repository-scope verification, direct workload Key Vault storage and
 non-secret registration metadata. Incomplete registrations create no Actions
 variables; private keys are never imported into Terraform state.
+
+Invision app repositories that release into `xi-forums-test` and `xi-forums`
+declare `forum_release`. Release workflows must check both `github.actor` and
+`github.triggering_actor` against
+`fromJSON(vars.INVISION_PRODUCTION_ALLOWED_ACTORS)` before minting any
+production credential. The allowlist is a workflow gate, not an authority
+boundary: anyone who can change the workflow on `main` can change the check.
+Add collaborators only with the owner's approval. The dedicated
+`xi-forums-release` GitHub App key is held in the platform Key Vault secret
+`xi-forums-release-app-pem`. Terraform creates a placeholder for it and never
+reads or distributes the key until the owner registers the App.
 
 `github.actions_runner` is the desired-state boundary for repository-scoped ARC
 scale sets. The contract accepts private repositories only and routes workflow
