@@ -11,9 +11,13 @@ locals {
   forum_release_valid = {
     for name, release in local.forum_release_workloads : name => try(
       length(setsubtract(keys(release), ["production_allowed_actors"])) == 0 &&
+      can(tolist(release.production_allowed_actors)) &&
       length(release.production_allowed_actors) > 0 &&
       length(distinct([for actor in release.production_allowed_actors : lower(actor)])) == length(release.production_allowed_actors) &&
-      alltrue([for actor in release.production_allowed_actors : can(regex("^[A-Za-z0-9](?:[A-Za-z0-9]|-[A-Za-z0-9]){0,38}$", actor))]),
+      alltrue([
+        for actor in release.production_allowed_actors :
+        tostring(actor) == actor && length(actor) <= 39 && can(regex("^[A-Za-z0-9](?:[A-Za-z0-9]|-[A-Za-z0-9])*$", actor))
+      ]),
     false)
   }
 }
