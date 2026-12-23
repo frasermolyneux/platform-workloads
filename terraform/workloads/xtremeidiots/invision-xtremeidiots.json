@@ -8,6 +8,11 @@
         ],
         "visibility": "private",
         "auto_init": true,
+        "forum_release": {
+            "production_allowed_actors": [
+                "frasermolyneux"
+            ]
+        },
         "repository_analysis": {
             "profile": {
                 "version": "repository-analysis-v1",

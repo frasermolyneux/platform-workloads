@@ -12,6 +12,45 @@
         ],
         "add_sonarcloud_secrets": false,
         "add_nuget_environment": false,
+        "rulesets": [
+            {
+                "name": "main-protection",
+                "target": "branch",
+                "enforcement": "active",
+                "includes": [
+                    "~DEFAULT_BRANCH"
+                ],
+                "excludes": [],
+                "bypass_actors": [
+                    {
+                        "bypass_mode": "always",
+                        "actor_id": 5,
+                        "actor_type": "RepositoryRole"
+                    }
+                ],
+                "rules": {
+                    "required_status_checks": [
+                        {
+                            "context": "validate",
+                            "integration_id": 15368
+                        }
+                    ],
+                    "strict_required_status_checks_policy": false,
+                    "do_not_enforce_on_create": false,
+                    "pull_request": {
+                        "allowed_merge_methods": [
+                            "merge",
+                            "rebase",
+                            "squash"
+                        ],
+                        "required_approving_review_count": 0,
+                        "dismiss_stale_reviews_on_push": false,
+                        "require_code_owner_review": false,
+                        "required_review_thread_resolution": false
+                    }
+                }
+            }
+        ],
         "visibility": "private",
         "actions_runner": {
             "enabled": true,
