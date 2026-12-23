@@ -28,6 +28,42 @@
    identity needs Storage Blob Data Contributor access to that container; the
    existing account-scoped grant also satisfies this requirement.
 
+## Manual GitHub bootstrap
+
+### Dependabot PR plans for platform-workloads
+
+The owner must add **three repository Dependabot secrets** under Settings >
+Secrets and variables > Dependabot in `platform-workloads`. Use the same
+approved sources as the Production Actions secrets, and update both stores
+on every rotation. This stack does not provision its own provider credentials.
+
+| Dependabot secret | Input to [PR Verify](../.github/workflows/pr-verify.yml) |
+| --- | --- |
+| `TERRAFORM_GITHUB_TOKEN` | GitHub provider token passed as `GITHUB_TOKEN`, not the job's automatic token |
+| `CLOUDFLARE_API_KEY` | Cloudflare Global API Key, not a workload token |
+| `CLOUDFLARE_EMAIL` | Email associated with that Global API Key |
+
+These are powerful **repository-wide** credentials. Other eligible Dependabot
+jobs can reference them without entering Production. GitHub does not pass
+Actions environment secrets to Dependabot-triggered PRs. Review the
+[PR credential convention](workload-configuration.md#dependabot-pr-credentials)
+before adding credentials. Verify names only; never log values.
+
+Do not duplicate `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID` or `AZURE_TENANT_ID`
+as Dependabot secrets. PR Verify reads the Production **variables** above and
+uses OIDC. A successful Azure login does not authenticate the GitHub or
+Cloudflare providers.
+
+### Automatically delete head branches
+
+In `platform-workloads`, `actions`, `.github` and `41-bovet-street`, enable
+Settings > General > Pull Requests > **Automatically delete head branches**.
+These policy-only entries set `github.manage_repository: false`, so Terraform
+does not own their general settings. Lifecycle-managed repositories already set
+`delete_branch_on_merge = true`. This setting affects future merges, not
+existing stale branches. Do not import repositories or edit their rulesets
+to enable it.
+
 ## Owner Role Assignment
 
 ```powershell

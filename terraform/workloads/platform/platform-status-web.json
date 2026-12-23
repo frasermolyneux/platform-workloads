@@ -230,6 +230,7 @@
             "cloudflare_tokens": [
                 {
                     "name_suffix": "edge",
+                    "pr_validation": true,
                     "policies": [
                         {
                             "permission_groups": [
