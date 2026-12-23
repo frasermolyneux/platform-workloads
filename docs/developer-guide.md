@@ -80,6 +80,18 @@ separate rollout.
 - Reader is auto-added at the environment subscription; see [Role Assignments](role-assignments.md) for how existing entries are matched.
 - Scope inputs accept aliases from var.subscriptions, raw ARM IDs, workload: and workload-rg: helpers (see docs/workload-configuration.md).
 
+### Shared Invision skill
+
+The canonical [Invision delivery and recovery skill](../.github/skills/invision-delivery-recovery/SKILL.md)
+is a project skill in this repository. For discovery across local projects,
+register the containing `.github/skills` directory from a stable, up-to-date
+checkout using `copilot skill add <directory>`. This registers the directory
+instead of copying the skill; update that checkout to receive changes.
+The [CLI skill guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)
+documents reload and discovery. The [Copilot app guide](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app#adding-agent-skills)
+states that CLI-configured skills are available in the app. A link alone does
+not guarantee that a skill was loaded; verify discovery in the relevant session.
+
 ## Cross-repository changes
 
 The shared [delivery workflow](https://github.com/frasermolyneux/.github/blob/main/docs/delivery-workflow.md) defines how estate-wide work is scoped, ordered, released and closed. This catalog supplies its repository list.
