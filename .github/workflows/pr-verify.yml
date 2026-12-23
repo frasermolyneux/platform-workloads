@@ -35,6 +35,22 @@ jobs:
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
     steps:
+      # The Cloudflare SDK sends auth headers even for empty environment variables.
+      - name: Select read-only Cloudflare authentication for Dependabot
+        if: github.actor == 'dependabot[bot]'
+        shell: bash
+        env:
+          API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          printf 'CLOUDFLARE_API_TOKEN=%s\n' "${API_TOKEN:?Missing Dependabot CLOUDFLARE_API_TOKEN}" >> "$GITHUB_ENV"
+      - name: Select Production Cloudflare authentication
+        if: github.actor != 'dependabot[bot]'
+        shell: bash
+        env:
+          API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+        run: |
+          printf 'CLOUDFLARE_API_KEY=%s\nCLOUDFLARE_EMAIL=%s\n' "${API_KEY:?Missing CLOUDFLARE_API_KEY}" "${EMAIL:?Missing CLOUDFLARE_EMAIL}" >> "$GITHUB_ENV"
       - uses: frasermolyneux/actions/terraform-plan@977ddbedf7f5c6e2fae98ff1d6ec6a9c7669d778 # terraform-plan/v6.0.0
         with:
           terraform-folder: "terraform"
@@ -46,5 +62,3 @@ jobs:
           AZURE_SUBSCRIPTION_ID: ${{ env.AZURE_SUBSCRIPTION_ID }}
         env:
           GITHUB_TOKEN: ${{ secrets.TERRAFORM_GITHUB_TOKEN }}
-          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
-          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}

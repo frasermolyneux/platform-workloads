@@ -17,7 +17,17 @@ concurrency:
   group: ${{ github.workflow }}
 
 jobs:
+  reject-dependabot-deployment:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report undeployed revision
+        run: |
+          echo "::error::Production was not deployed for $GITHUB_SHA. A human must start a new Deploy Prd workflow_dispatch on main with Actions secrets. Re-running this run retains Dependabot privileges."
+          exit 1
+
   terraform-plan-and-apply-prd:
+    if: github.actor != 'dependabot[bot]'
     permissions:
       contents: read
       id-token: write

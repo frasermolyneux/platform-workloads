@@ -492,7 +492,7 @@ credential or overwriting it:
 - The environment must have `connect_to_github: true` for the secret to be injected.
 - `pr_validation: true` also publishes that environment's token to Dependabot. Production `platform-status-web` (edge) and `trip-side-kick` (DNS) share `CLOUDFLARE_API_KEY` for provider access. `platform-baremetal` shares the two named Production tokens below because its optional PR plan compares actual Key Vault inputs; substituting read-only values would incorrectly plan rotations.
 - A Development token with `dependabot_only: true` is published as a repository Dependabot secret instead of an Actions environment secret. The repository-level secret is available to Dependabot plans in either environment; grant only the read permissions and zones those plans need. Secret names must be unique within the repository.
-- Requires `CLOUDFLARE_API_KEY` and `CLOUDFLARE_EMAIL` GitHub environment secrets on platform-workloads (see [prerequisites](prerequisites.md)).
+- Production provisioning requires `CLOUDFLARE_API_KEY` and `CLOUDFLARE_EMAIL` environment secrets on platform-workloads. Its Dependabot PR plans use a separate read-only `CLOUDFLARE_API_TOKEN` (see [prerequisites](prerequisites.md#dependabot-pr-plans-for-platform-workloads)).
 
 The platform-connectivity Production deployment token grants DNS, zone settings,
 WAF, cache rules, configuration rules, Single Redirects, and Page Rules
