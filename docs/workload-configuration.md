@@ -184,6 +184,14 @@ Add collaborators only with the owner's approval. The dedicated
 `main`, holding `FORUM_RELEASE_APP_ID` and the `FORUM_RELEASE_APP_PEM` secret.
 Terraform refuses to distribute the placeholder.
 
+`invision-xtremeidiots`, `invision-donations`, and `portal-invision` require
+pull requests to `main` and approval from `@frasermolyneux` for paths owned
+by that account in `.github/CODEOWNERS`. New commits dismiss stale approvals.
+The sole bypass is the repository admin role (`RepositoryRole` 5), in
+`pull_request` mode. This deliberately lets the owner merge their own PR
+without self-approval but does not permit direct pushes. The bypass applies
+to the role, not the login; granting admin access would extend it.
+
 The `main-protection` rulesets of `xi-forums-test` and `xi-forums` deliberately
 have no bypass actors. Every change, including the owner's and the release
 App's, lands only through a pull request with a passing Quality `validate`

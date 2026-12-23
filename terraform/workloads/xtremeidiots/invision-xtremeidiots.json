@@ -6,6 +6,37 @@
             "invision-community",
             "xtremeidiots"
         ],
+        "rulesets": [
+            {
+                "name": "main-protection",
+                "target": "branch",
+                "enforcement": "active",
+                "includes": [
+                    "~DEFAULT_BRANCH"
+                ],
+                "excludes": [],
+                "bypass_actors": [
+                    {
+                        "bypass_mode": "pull_request",
+                        "actor_id": 5,
+                        "actor_type": "RepositoryRole"
+                    }
+                ],
+                "rules": {
+                    "pull_request": {
+                        "allowed_merge_methods": [
+                            "merge",
+                            "rebase",
+                            "squash"
+                        ],
+                        "required_approving_review_count": 0,
+                        "dismiss_stale_reviews_on_push": true,
+                        "require_code_owner_review": true,
+                        "required_review_thread_resolution": false
+                    }
+                }
+            }
+        ],
         "visibility": "private",
         "auto_init": true,
         "forum_release": {
