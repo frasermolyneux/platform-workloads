@@ -179,8 +179,16 @@ production credential. The allowlist is a workflow gate, not an authority
 boundary: anyone who can change the workflow on `main` can change the check.
 Add collaborators only with the owner's approval. The dedicated
 `xi-forums-release` GitHub App key is held in the platform Key Vault secret
-`xi-forums-release-app-pem`. Terraform creates a placeholder for it and never
-reads or distributes the key until the owner registers the App.
+`xi-forums-release-app-pem`; Terraform creates its placeholder. Each
+`forum_release` repository gets a `forum-release` environment, restricted to
+`main`, holding `FORUM_RELEASE_APP_ID` and the `FORUM_RELEASE_APP_PEM` secret.
+Terraform refuses to distribute the placeholder.
+
+The `main-protection` rulesets of `xi-forums-test` and `xi-forums` deliberately
+have no bypass actors. Every change, including the owner's and the release
+App's, lands only through a pull request with a passing Quality `validate`
+check. Other repositories that declare an admin `RepositoryRole` bypass are not
+the model for these forums.
 
 `github.actions_runner` is the desired-state boundary for repository-scoped ARC
 scale sets. The contract accepts private repositories only and routes workflow
