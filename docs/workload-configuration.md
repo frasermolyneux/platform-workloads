@@ -206,18 +206,8 @@ declare `environment: forum-release`. Callers must also pass the secret by name
 or inherit secrets at each reusable-workflow hop, as described in
 [GitHub's reusable workflow documentation](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-inputs-and-secrets-in-a-reusable-workflow).
 
-Release requests are not proof of installation. Record the source revision,
-application version and package digest, and establish the installed application,
-Invision core and PHP versions for the target at the relevant promotion stage.
-Test delivery does not require production evidence. For test only, minor
-Invision core and PHP version differences in the local rehearsal are accepted;
-record the differences and assess compatibility risk. This does not relax
-production requirements: establish production's versions and verify its
-actual upgrade path before production promotion. Test success alone does not
-prove the production upgrade. Verify the target's installation and a relevant
-workload signal through authorized evidence. Repository access or a release
-workflow does not itself authorize host access; follow the current
-[platform-baremetal operational-access policy](https://github.com/frasermolyneux/platform-baremetal/blob/main/AGENTS.md#operational-access).
+For target version discovery, rehearsal, delivery verification and recovery,
+follow the shared [Invision delivery and recovery skill](../.github/skills/invision-delivery-recovery/SKILL.md).
 
 `invision-xtremeidiots`, `invision-donations`, and `portal-invision` require
 pull requests to `main` and approval from `@frasermolyneux` for paths owned
