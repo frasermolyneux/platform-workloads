@@ -201,8 +201,10 @@ normal production plan and apply; the key is also held in Terraform state.
 Do not write the three environment secrets independently. GitHub does not
 reveal their values: use the managed deployment's resource results and a real
 release workflow's authentication result as evidence, not secret existence
-alone. Reusable workflow calls must explicitly forward the environment secret
-through each call that needs it.
+alone. In the reusable release workflow, the credential-consuming job must
+declare `environment: forum-release`. Callers must also pass the secret by name
+or inherit secrets at each reusable-workflow hop, as described in
+[GitHub's reusable workflow documentation](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-inputs-and-secrets-in-a-reusable-workflow).
 
 Release requests are not proof of installation. Record the source revision,
 application version and package digest, and independently establish the
