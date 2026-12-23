@@ -184,6 +184,36 @@ Add collaborators only with the owner's approval. The dedicated
 `main`, holding `FORUM_RELEASE_APP_ID` and the `FORUM_RELEASE_APP_PEM` secret.
 Terraform refuses to distribute the placeholder.
 
+For initial provisioning or an authorized key rotation, authenticate the
+downloaded private key against the dedicated App before uploading it to the
+platform-workloads vault as `xi-forums-release-app-pem`, with content type
+`application/x-pem-file`. Use the Azure CLI's `az keyvault secret set --file`
+option so the key is not placed in command arguments, output, or source control.
+Do not replace an existing key without first checking whether it already
+matches. With the verified vault and local file selected:
+
+```powershell
+az keyvault secret set --vault-name <platform-workloads-vault> --name xi-forums-release-app-pem --file <private-pem-path> --encoding utf-8 --content-type application/x-pem-file --output none
+```
+
+Terraform reads the latest vault secret and distributes it through the
+normal production plan and apply; the key is also held in Terraform state.
+Do not write the three environment secrets independently. GitHub does not
+reveal their values: use the managed deployment's resource results and a real
+release workflow's authentication result as evidence, not secret existence
+alone. Reusable workflow calls must explicitly forward the environment secret
+through each call that needs it.
+
+Release requests are not proof of installation. Record the source revision,
+application version and package digest, and independently establish the
+installed application, Invision and PHP versions for both test and production.
+Test and production can have different Invision minor versions; assess and
+record the compatibility risk for the actual targets rather than assuming
+parity or treating test success as proof of the production upgrade. Verify
+the target's installation and a relevant workload signal through authorized
+evidence. Repository access or a release workflow does not itself authorize
+host access; follow the current [platform-baremetal operational-access policy](https://github.com/frasermolyneux/platform-baremetal/blob/main/AGENTS.md#operational-access).
+
 `invision-xtremeidiots`, `invision-donations`, and `portal-invision` require
 pull requests to `main` and approval from `@frasermolyneux` for paths owned
 by that account in `.github/CODEOWNERS`. New commits dismiss stale approvals.
