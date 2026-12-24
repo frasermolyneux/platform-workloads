@@ -56,3 +56,5 @@ terraform -chdir=terraform plan -var-file=tfvars/prd.tfvars
 - Do not cancel running stateful plans/applies. Recover only a confirmed orphaned state-lock ID with explicit operator approval.
 
 See [docs/architecture.md](docs/architecture.md), [docs/workload-configuration.md](docs/workload-configuration.md), [docs/developer-guide.md](docs/developer-guide.md) (including [cross-repository changes](docs/developer-guide.md#cross-repository-changes) for estate-wide work), and [docs/decommissioning.md](docs/decommissioning.md).
+
+For delivery, follow the [shared delivery workflow](https://github.com/frasermolyneux/.github/blob/main/docs/delivery-workflow.md).
