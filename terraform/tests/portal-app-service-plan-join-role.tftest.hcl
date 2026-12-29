@@ -4,6 +4,11 @@ mock_provider "azurerm" {
       id = "/subscriptions/32444f38-32f4-409f-889c-8e8aa2b5b4d1"
     }
   }
+  mock_resource "azurerm_user_assigned_identity" {
+    defaults = {
+      principal_id = "00000000-0000-0000-0000-000000000009"
+    }
+  }
 }
 mock_provider "azapi" {
   mock_resource "azapi_resource" {
@@ -70,7 +75,10 @@ run "portal_app_service_plan_join" {
   command = apply
 
   plan_options {
-    target = [azurerm_role_assignment.portal_app_service_plan_join]
+    target = [
+      azurerm_role_assignment.portal_app_service_plan_join,
+      azurerm_role_assignment.workload_deploy_script,
+    ]
   }
 
   assert {
@@ -115,8 +123,8 @@ run "portal_app_service_plan_join" {
 
   assert {
     condition = length([
-      for assignment in local.workload_role_assignments : assignment
-      if startswith(assignment.role_definition_name, "Portal App Service Plan Join")
+      for assignment in values(azurerm_role_assignment.workload_deploy_script) : assignment
+      if startswith(coalesce(assignment.role_definition_name, "-"), "Portal App Service Plan Join")
     ]) == 0
     error_message = "Catalogue assigned_roles would mirror the plan join role to deploy script identities."
   }
