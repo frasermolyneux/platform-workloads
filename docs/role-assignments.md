@@ -70,6 +70,15 @@ Audience: senior engineers designing or reviewing workload configuration.
   The deployment principal may assign this role to principals within the resource
   group; the Server Agent assignment is scoped to the APIM service. At that
   scope the role can manage all APIM subscriptions, not only CoD4x subscriptions.
+- `portal-app-service-plan-join-role.tf` defines `Portal App Service Plan Join
+  development` and `... production`, each permitting only
+  `Microsoft.Web/serverFarms/join/action`. The Development and Production
+  deployment principals of `portal-web`, `portal-repository`,
+  `portal-repository-func`, `portal-sync`, `portal-server-events` and
+  `portal-servers-integration` receive the matching role on the `portal-core`
+  resource group, so it also covers plans added there later. It is deliberately
+  not a catalogue `assigned_roles` entry, which would also grant the
+  `portal-servers-integration` deploy script UAIs. It is not delegable.
 
 ## Resolution Rules (Terraform implementation)
 
