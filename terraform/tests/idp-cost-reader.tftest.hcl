@@ -93,8 +93,10 @@ run "deduplicate_subscription_aliases" {
   variables {
     subscriptions = merge(var.subscriptions, {
       collector_alias = merge(var.subscriptions["sub-platform-shared"], {
-        name        = "collector-alias-test"
-        cost_budget = null
+        name = "collector-alias-test"
+        cost_budget = {
+          start_date = "2026-04-01T00:00:00Z"
+        }
       })
     })
   }
@@ -122,6 +124,9 @@ run "include_new_policy_subscription" {
         name            = "collector-new-test"
         environment     = "Production"
         monthly_budget  = 5
+        cost_budget = {
+          start_date = "2026-11-01T00:00:00Z"
+        }
       }
     })
   }

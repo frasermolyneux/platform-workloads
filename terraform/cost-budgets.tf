@@ -1,24 +1,9 @@
-locals {
-  cost_budget_fields = ["monthly_budget", "actual_thresholds", "forecast_thresholds", "contact_emails", "rationale", "scope", "budget_name", "start_date"]
-  cost_budget_declarations_valid = alltrue(flatten([
-    for workload in local.all_workloads : concat(
-      [!contains(keys(workload), "cost_budget") || try(
-        length(setsubtract(keys(workload.cost_budget), local.cost_budget_fields)) == 0 &&
-        can(regex("^[0-9]{4}-(0[1-9]|1[0-2])-01T00:00:00Z$", workload.cost_budget.start_date)) &&
-        can(formatdate("YYYY-MM-DD", workload.cost_budget.start_date)),
-        false
-      )],
-      [for environment in try(workload.environments, []) :
-        !contains(keys(environment), "cost_budget") || try(
-          length(setsubtract(keys(environment.cost_budget), local.cost_budget_fields)) == 0 &&
-          can(regex("^[0-9]{4}-(0[1-9]|1[0-2])-01T00:00:00Z$", environment.cost_budget.start_date)) &&
-          can(formatdate("YYYY-MM-DD", environment.cost_budget.start_date)),
-          false
-        )
-      ]
-    )
-  ]))
+module "cost_budget_declarations" {
+  source    = "./modules/cost-budget-declarations"
+  workloads = local.all_workloads
+}
 
+locals {
   subscription_cost_budget_policies = {
     for alias, subscription in var.subscriptions : alias => {
       monthly_budget      = subscription.monthly_budget
@@ -106,7 +91,7 @@ resource "terraform_data" "cost_budget_contract" {
 
   lifecycle {
     precondition {
-      condition = local.cost_budget_declarations_valid && local.cost_budget_policies_valid && alltrue([
+      condition = module.cost_budget_declarations.valid && local.cost_budget_policies_valid && alltrue([
         for policy in values(local.workload_cost_budget_policies) :
         try(length(policy.resource_group_names) > 0 && policy.scope != null, false)
         ]) && alltrue([

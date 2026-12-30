@@ -22,7 +22,7 @@ run "catalog_budget_contract" {
       output.cost_budget_policies.version == 1 &&
       length(local.subscription_cost_budget_policies) == length([for subscription in var.subscriptions : subscription if subscription.monthly_budget != null]) &&
       length(local.workload_cost_budget_policies) + length(local.cost_budget_exemptions) == length(local.workload_environments) &&
-      local.cost_budget_declarations_valid &&
+      module.cost_budget_declarations.valid &&
       alltrue([
         for policy in concat(values(local.subscription_cost_budget_policies), values(local.workload_cost_budget_policies)) :
         policy.start_date != null
