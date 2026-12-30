@@ -2,9 +2,19 @@ locals {
   cost_budget_fields = ["monthly_budget", "actual_thresholds", "forecast_thresholds", "contact_emails", "rationale", "scope", "budget_name", "start_date"]
   cost_budget_declarations_valid = alltrue(flatten([
     for workload in local.all_workloads : concat(
-      [try(length(setsubtract(keys(workload.cost_budget), local.cost_budget_fields)) == 0, !can(workload.cost_budget))],
+      [!contains(keys(workload), "cost_budget") || try(
+        length(setsubtract(keys(workload.cost_budget), local.cost_budget_fields)) == 0 &&
+        can(regex("^[0-9]{4}-(0[1-9]|1[0-2])-01T00:00:00Z$", workload.cost_budget.start_date)) &&
+        can(formatdate("YYYY-MM-DD", workload.cost_budget.start_date)),
+        false
+      )],
       [for environment in try(workload.environments, []) :
-        try(length(setsubtract(keys(environment.cost_budget), local.cost_budget_fields)) == 0, !can(environment.cost_budget))
+        !contains(keys(environment), "cost_budget") || try(
+          length(setsubtract(keys(environment.cost_budget), local.cost_budget_fields)) == 0 &&
+          can(regex("^[0-9]{4}-(0[1-9]|1[0-2])-01T00:00:00Z$", environment.cost_budget.start_date)) &&
+          can(formatdate("YYYY-MM-DD", environment.cost_budget.start_date)),
+          false
+        )
       ]
     )
   ]))
@@ -15,7 +25,7 @@ locals {
       subscription_id     = subscription.subscription_id
       scope               = "/subscriptions/${subscription.subscription_id}"
       budget_name         = coalesce(try(subscription.cost_budget.budget_name, null), "budget-${subscription.name}")
-      start_date          = coalesce(try(subscription.cost_budget.start_date, null), "2026-04-01T00:00:00Z")
+      start_date          = try(subscription.cost_budget.start_date, null)
       actual_thresholds   = coalesce(try(subscription.cost_budget.actual_thresholds, null), var.cost_budget_defaults.actual_thresholds)
       forecast_thresholds = coalesce(try(subscription.cost_budget.forecast_thresholds, null), var.cost_budget_defaults.forecast_thresholds)
       contact_emails      = coalesce(try(subscription.cost_budget.contact_emails, null), var.cost_budget_defaults.contact_emails)
@@ -40,7 +50,7 @@ locals {
         ), null
       ) : try("/subscriptions/${var.subscriptions[environment.subscription].subscription_id}", null)
       budget_name         = try(environment.cost_budget.budget_name, "${environment.workload_name}-${environment.environment_tag}-monthly")
-      start_date          = try(environment.cost_budget.start_date, var.cost_budget_defaults.start_date)
+      start_date          = try(environment.cost_budget.start_date, null)
       actual_thresholds   = try(environment.cost_budget.actual_thresholds, var.cost_budget_defaults.actual_thresholds)
       forecast_thresholds = try(environment.cost_budget.forecast_thresholds, var.cost_budget_defaults.forecast_thresholds)
       contact_emails      = try(environment.cost_budget.contact_emails, var.cost_budget_defaults.contact_emails)
@@ -106,7 +116,7 @@ resource "terraform_data" "cost_budget_contract" {
           for policy in concat(values(local.subscription_cost_budget_policies), values(local.workload_cost_budget_policies)) :
           try(lower("${policy.scope}/providers/Microsoft.Consumption/budgets/${policy.budget_name}"), null)
       ])) == length(local.subscription_cost_budget_policies) + length(local.workload_cost_budget_policies)
-      error_message = "Cost budgets require supported fields, positive numeric amounts, unique scope/name identities, valid subscriptions, first-of-month UTC start dates, 1-5 unique alerts (0 < percent <= 1000) and 1-5 valid recipients. Optional rationale must be a string. Workloads require a non-empty RG filter; resource-group scope requires exactly one RG."
+      error_message = "Cost budgets require supported fields, explicit first-of-month UTC start dates, positive numeric amounts, unique scope/name identities, valid subscriptions, 1-5 unique alerts (0 < percent <= 1000) and 1-5 valid recipients. Optional rationale must be a string. Workloads require a non-empty RG filter; resource-group scope requires exactly one RG."
     }
 
     precondition {

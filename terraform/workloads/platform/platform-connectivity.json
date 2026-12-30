@@ -1,6 +1,7 @@
 {
     "cost_budget": {
-        "monthly_budget": 5
+        "monthly_budget": 5,
+        "start_date": "2026-11-01T00:00:00Z"
     },
     "name": "platform-connectivity",
     "github": {
@@ -244,7 +245,8 @@
         {
             "name": "Production",
             "cost_budget": {
-                "monthly_budget": 15
+                "monthly_budget": 15,
+                "start_date": "2026-11-01T00:00:00Z"
             },
             "subscription": "sub-platform-connectivity",
             "connect_to_github": true,

@@ -14,10 +14,12 @@ allowances are independent alerting limits, not allocations that must sum.
 Amounts use the subscription's billing currency.
 
 Declare workload defaults in the JSON `cost_budget` object. Override individual
-fields on an `environments` entry's `cost_budget`. Resolution is environment,
-then workload, then shared notification/start-date defaults. Arrays replace
-rather than append. Omit a field to inherit it; null is not a workload override.
-An empty actual or forecast array disables that alert type.
+fields on an `environments` entry's `cost_budget`. Notification arrays resolve
+environment, then workload, then shared defaults; arrays replace rather than
+append. Omit a notification field to inherit it; null is not a workload
+override. An empty actual or forecast array disables that alert type. Every
+workload-level or environment-level `cost_budget` declaration must include its
+own `start_date`; it does not inherit the shared date default.
 
 Each environment requires either a budget, or a
 non-empty `cost_budget_exemption` reason (environment overrides workload-level
@@ -35,10 +37,12 @@ Supported workload fields:
 | `actual_thresholds`, `forecast_thresholds` | Arrays of percentages; inherit shared defaults when omitted |
 | `contact_emails` | Recipient array; inherit shared defaults when omitted |
 | `scope` | `subscription` by default, or `resource-group` for a single declared RG |
-| `budget_name`, `start_date` | Optional identity overrides; preserve configured values to avoid budget replacement |
+| `budget_name` | Optional identity override; preserve configured values to avoid budget replacement |
+| `start_date` | Required valid first-of-month UTC timestamp; preserve configured values to avoid budget replacement |
 
-Optional subscription `cost_budget` overrides support notification arrays,
-`budget_name`, `start_date` and optional `rationale`. See the typed schema in
+Every subscription with `monthly_budget` must include a `cost_budget` object
+with an explicit `start_date`. Its notification arrays, `budget_name` and
+`rationale` remain optional. See the typed schema in
 [`variables.tf`](../terraform/variables.tf).
 
 Every budgeted environment must declare resource groups. All its groups across
@@ -51,7 +55,10 @@ including Terraform backend groups, remain covered by subscription budgets.
 Validation requires 1-5 alerts total, unique within each type, with percentages
 greater than zero and at most 1000; and 1-5 unique valid email recipients. Names
 must be 1-63 alphanumeric, underscore or hyphen characters, starting with an
-alphanumeric character. Start dates must be valid first-of-month UTC timestamps.
+alphanumeric character. Explicit start dates must be valid first-of-month UTC
+timestamps. The shared `cost_budget_defaults.start_date` remains unchanged, but
+new budget declarations must not rely on it. Existing declarations that
+previously inherited a default now state that same effective date explicitly.
 Scope/name identities must be unique. Unsupported JSON policy fields fail
 validation rather than being ignored.
 
@@ -71,9 +78,9 @@ thresholds or environment counts. Existing `subscriptions` output fields remain
 compatible. See the [consumer guide](consuming-platform-workloads-outputs.md).
 
 Subscription names default to `budget-${subscription.name}`; new workload names
-default to `${workload}-${environment_tag}-monthly`. Date defaults and explicit
-identity overrides are in configuration. Changing an existing identity
-requires a reviewed migration, not automatic replacement.
+default to `${workload}-${environment_tag}-monthly`. Explicit dates and identity
+overrides are in configuration. Changing an existing identity requires a
+reviewed migration, not automatic replacement.
 
 ## Ownership and deployment
 

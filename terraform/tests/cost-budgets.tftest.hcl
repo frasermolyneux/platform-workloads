@@ -21,9 +21,18 @@ run "catalog_budget_contract" {
     condition = (
       output.cost_budget_policies.version == 1 &&
       length(local.subscription_cost_budget_policies) == length([for subscription in var.subscriptions : subscription if subscription.monthly_budget != null]) &&
-      length(local.workload_cost_budget_policies) + length(local.cost_budget_exemptions) == length(local.workload_environments)
+      length(local.workload_cost_budget_policies) + length(local.cost_budget_exemptions) == length(local.workload_environments) &&
+      local.cost_budget_declarations_valid &&
+      alltrue([
+        for policy in concat(values(local.subscription_cost_budget_policies), values(local.workload_cost_budget_policies)) :
+        policy.start_date != null
+      ]) &&
+      length([for policy in values(local.workload_cost_budget_policies) : policy if policy.start_date == "2026-11-01T00:00:00Z"]) == 55 &&
+      length([for policy in values(local.workload_cost_budget_policies) : policy if policy.start_date == "2026-10-01T00:00:00Z"]) == 2 &&
+      length([for policy in values(local.workload_cost_budget_policies) : policy if policy.start_date == "2027-01-01T00:00:00Z"]) == 1 &&
+      length([for policy in values(local.subscription_cost_budget_policies) : policy if policy.start_date == "2026-04-01T00:00:00Z"]) == 15
     )
-    error_message = "Version 1 must include every configured subscription budget and account for every workload environment through a policy or exemption."
+    error_message = "Version 1 must account for each environment, require explicit dates and preserve every currently resolved workload and subscription budget date."
   }
 
   assert {
@@ -159,6 +168,53 @@ run "subscription_override" {
   }
 }
 
+run "reject_invalid_subscription_start_date" {
+  command = plan
+
+  variables {
+    subscriptions = merge(var.subscriptions, {
+      sub-platform-shared = merge(var.subscriptions["sub-platform-shared"], {
+        cost_budget = merge(var.subscriptions["sub-platform-shared"].cost_budget, {
+          start_date = "2026-11-02T00:00:00Z"
+        })
+      })
+    })
+  }
+
+  plan_options {
+    target = [terraform_data.cost_budget_contract]
+  }
+
+  expect_failures = [terraform_data.cost_budget_contract]
+}
+
+run "shared_default_does_not_override_explicit_budget_dates" {
+  command = plan
+
+  variables {
+    cost_budget_defaults = {
+      actual_thresholds   = [95]
+      forecast_thresholds = [110]
+      contact_emails      = ["frasermolyneux@mx-mail.io"]
+      start_date          = "2027-02-01T00:00:00Z"
+    }
+  }
+
+  plan_options {
+    target = [terraform_data.cost_budget_contract]
+  }
+
+  assert {
+    condition = (
+      local.workload_cost_budget_policies["portal-core-Production"].start_date == "2026-11-01T00:00:00Z" &&
+      local.workload_cost_budget_policies["platform-radar-Production"].start_date == "2026-10-01T00:00:00Z" &&
+      local.workload_cost_budget_policies["invite-Production"].start_date == "2027-01-01T00:00:00Z" &&
+      local.subscription_cost_budget_policies["sub-platform-management"].start_date == "2026-04-01T00:00:00Z"
+    )
+    error_message = "Changing shared date defaults must not change explicit workload or subscription policy dates."
+  }
+}
+
 run "reject_duplicate_alerts" {
   command = plan
 
@@ -264,6 +320,27 @@ run "reject_nonpositive_subscription_budget" {
         subscription_id = "00000000-0000-0000-0000-000000000001"
         environment     = "prd"
         monthly_budget  = 0
+      }
+    }
+  }
+
+  plan_options {
+    target = [terraform_data.cost_budget_contract]
+  }
+
+  expect_failures = [var.subscriptions]
+}
+
+run "reject_subscription_budget_without_start_date" {
+  command = plan
+
+  variables {
+    subscriptions = {
+      invalid = {
+        name            = "invalid"
+        subscription_id = "00000000-0000-0000-0000-000000000001"
+        environment     = "prd"
+        monthly_budget  = 5
       }
     }
   }
