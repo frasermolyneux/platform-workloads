@@ -50,6 +50,58 @@ run "reject_missing_workload_date_when_environment_overrides_it" {
   }
 }
 
+run "reject_null_workload_date_when_environment_overrides_it" {
+  command = plan
+
+  variables {
+    workloads = [
+      {
+        cost_budget = {
+          start_date = null
+        }
+        environments = [
+          {
+            cost_budget = {
+              start_date = "2026-11-01T00:00:00Z"
+            }
+          }
+        ]
+      }
+    ]
+  }
+
+  assert {
+    condition     = !output.valid
+    error_message = "An environment date must not make a workload budget declaration with a null date valid."
+  }
+}
+
+run "reject_invalid_workload_date_when_environment_overrides_it" {
+  command = plan
+
+  variables {
+    workloads = [
+      {
+        cost_budget = {
+          start_date = "2026-11-02T00:00:00Z"
+        }
+        environments = [
+          {
+            cost_budget = {
+              start_date = "2026-11-01T00:00:00Z"
+            }
+          }
+        ]
+      }
+    ]
+  }
+
+  assert {
+    condition     = !output.valid
+    error_message = "An environment date must not make an invalid workload budget date valid."
+  }
+}
+
 run "reject_missing_environment_date_inherited_from_workload" {
   command = plan
 
@@ -73,6 +125,32 @@ run "reject_missing_environment_date_inherited_from_workload" {
   assert {
     condition     = !output.valid
     error_message = "An environment budget declaration must not inherit the workload date."
+  }
+}
+
+run "reject_null_environment_date" {
+  command = plan
+
+  variables {
+    workloads = [
+      {
+        cost_budget = {
+          start_date = "2026-11-01T00:00:00Z"
+        }
+        environments = [
+          {
+            cost_budget = {
+              start_date = null
+            }
+          }
+        ]
+      }
+    ]
+  }
+
+  assert {
+    condition     = !output.valid
+    error_message = "An environment budget declaration must not inherit the workload date when its date is null."
   }
 }
 
