@@ -112,6 +112,16 @@ run "catalog_budget_contract" {
     )
     error_message = "Workloads must have an explicit RG filter, while existing subscription identities remain unchanged."
   }
+
+  assert {
+    condition = (
+      output.cost_budget_policies.workload_environments["invite-Production"].start_date == "2027-01-01T00:00:00Z" &&
+      output.cost_budget_policies.workload_environments["invite-Production"].budget_name == "invite-prd-monthly" &&
+      output.cost_budget_policies.workload_environments["invite-Production"].monthly_budget == 5 &&
+      output.cost_budget_policies.workload_environments["invite-Production"].resource_group_names == tolist(["rg-invite-prd-swedencentral"])
+    )
+    error_message = "Invite's new budget must use its January start while retaining its amount, name and resource group filter."
+  }
 }
 
 run "subscription_override" {
