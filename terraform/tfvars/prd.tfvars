@@ -37,18 +37,27 @@ subscriptions = {
     subscription_id = "1b5b28ed-1365-4a48-b285-80f80a6aaa1b"
     environment     = "dev"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-fm-geolocation-prd = {
     name            = "sub-fm-geolocation-prd"
     subscription_id = "d3b204ab-7c2b-47f7-8d5a-de19e85591e7"
     environment     = "prd"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-mx-consulting-prd = {
     name            = "sub-mx-consulting-prd"
     subscription_id = "655da25d-da46-40c0-8e81-5debe2dcd024"
     environment     = "prd"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-platform-connectivity = {
     name            = "sub-platform-connectivity"
@@ -56,7 +65,8 @@ subscriptions = {
     environment     = "prd"
     monthly_budget  = 15
     cost_budget = {
-      rationale = "Operator-selected subscription alert allowance, independent of workload allowance totals."
+      start_date = "2026-04-01T00:00:00Z"
+      rationale  = "Operator-selected subscription alert allowance, independent of workload allowance totals."
     }
   },
   sub-platform-identity = {
@@ -64,6 +74,9 @@ subscriptions = {
     subscription_id = "c391a150-f992-41a6-bc81-ebc22bc64376"
     environment     = "prd"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-platform-management = {
     name            = "sub-platform-management"
@@ -71,7 +84,8 @@ subscriptions = {
     environment     = "prd"
     monthly_budget  = 50
     cost_budget = {
-      rationale = "Operator-selected subscription alert allowance, independent of workload allowance totals."
+      start_date = "2026-04-01T00:00:00Z"
+      rationale  = "Operator-selected subscription alert allowance, independent of workload allowance totals."
     }
   },
   sub-platform-shared = {
@@ -80,7 +94,8 @@ subscriptions = {
     environment     = "prd"
     monthly_budget  = 40
     cost_budget = {
-      rationale = "Operator-selected subscription alert allowance; notification incident costs are not a recurring baseline."
+      start_date = "2026-04-01T00:00:00Z"
+      rationale  = "Operator-selected subscription alert allowance; notification incident costs are not a recurring baseline."
     }
   },
   sub-talkwithtiles-prd = {
@@ -88,6 +103,9 @@ subscriptions = {
     subscription_id = "e1e5de62-3573-4b44-a52b-0f1431675929"
     environment     = "prd"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-visualstudio-enterprise = {
     name            = "sub-visualstudio-enterprise"
@@ -95,7 +113,8 @@ subscriptions = {
     environment     = "dev"
     monthly_budget  = 100
     cost_budget = {
-      rationale = "Operator-selected subscription alert allowance, independent of workload allowance totals."
+      start_date = "2026-04-01T00:00:00Z"
+      rationale  = "Operator-selected subscription alert allowance, independent of workload allowance totals."
     }
   },
   sub-visualstudio-enterprise-legacy = {
@@ -103,12 +122,18 @@ subscriptions = {
     subscription_id = "d68448b0-9947-46d7-8771-baa331a3063a"
     environment     = "dev"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-xi-demomanager-prd = {
     name            = "sub-xi-demomanager-prd"
     subscription_id = "845766d6-b73f-49aa-a9f6-eaf27e20b7a8"
     environment     = "prd"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-xi-portal-prd = {
     name            = "sub-xi-portal-prd"
@@ -116,7 +141,8 @@ subscriptions = {
     environment     = "prd"
     monthly_budget  = 100
     cost_budget = {
-      rationale = "Operator-selected subscription alert allowance, independent of workload allowance totals."
+      start_date = "2026-04-01T00:00:00Z"
+      rationale  = "Operator-selected subscription alert allowance, independent of workload allowance totals."
     }
   },
   sub-finances-prd = {
@@ -124,17 +150,26 @@ subscriptions = {
     subscription_id = "957a7d34-8562-4098-bb4c-072e08386d07"
     environment     = "prd"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-molyneux-me-dev = {
     name            = "sub-molyneux-me-dev"
     subscription_id = "ef3cc6c2-159e-4890-9193-13673dded835"
     environment     = "dev"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   },
   sub-molyneux-me-prd = {
     name            = "sub-molyneux-me-prd"
     subscription_id = "3cc59319-eb1e-4b52-b19e-09a49f9db2e7"
     environment     = "prd"
     monthly_budget  = 5
+    cost_budget = {
+      start_date = "2026-04-01T00:00:00Z"
+    }
   }
 }

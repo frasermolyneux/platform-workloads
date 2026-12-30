@@ -1,0 +1,3 @@
+variable "workloads" {
+  type = any
+}

@@ -1,6 +1,7 @@
 {
     "cost_budget": {
-        "monthly_budget": 5
+        "monthly_budget": 5,
+        "start_date": "2026-11-01T00:00:00Z"
     },
     "name": "geo-location",
     "github": {

@@ -39,7 +39,7 @@ variable "subscriptions" {
       forecast_thresholds = optional(list(number))
       contact_emails      = optional(list(string))
       budget_name         = optional(string)
-      start_date          = optional(string, "2026-04-01T00:00:00Z")
+      start_date          = string
       rationale           = optional(string)
     }))
   }))
@@ -47,9 +47,12 @@ variable "subscriptions" {
   validation {
     condition = alltrue([
       for subscription in var.subscriptions :
-      subscription.monthly_budget == null ? subscription.cost_budget == null : subscription.monthly_budget > 0
+      subscription.monthly_budget == null ? subscription.cost_budget == null : try(
+        subscription.monthly_budget > 0 && subscription.cost_budget.start_date != null,
+        false
+      )
     ])
-    error_message = "Subscription monthly_budget must be positive; cost_budget requires a monthly_budget."
+    error_message = "Subscription monthly_budget must be positive and include cost_budget.start_date; cost_budget requires a monthly_budget."
   }
 }
 

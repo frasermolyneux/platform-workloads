@@ -1,6 +1,7 @@
 {
     "cost_budget": {
-        "monthly_budget": 5
+        "monthly_budget": 5,
+        "start_date": "2026-11-01T00:00:00Z"
     },
     "name": "platform-hosting",
     "github": {
@@ -128,7 +129,8 @@
         {
             "name": "Production",
             "cost_budget": {
-                "monthly_budget": 25
+                "monthly_budget": 25,
+                "start_date": "2026-11-01T00:00:00Z"
             },
             "subscription": "sub-platform-shared",
             "connect_to_github": true,
